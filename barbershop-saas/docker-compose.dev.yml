@@ -1,0 +1,26 @@
+version: '3.8'
+
+# USO: docker-compose -f docker-compose.dev.yml up -d
+# Sobe apenas o banco de dados para dev local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: barberpro_db_dev
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: barberpro
+      POSTGRES_PASSWORD: barberpro123
+      POSTGRES_DB: barbershop_saas
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barberpro"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_dev_data:

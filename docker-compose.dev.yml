@@ -1,0 +1,54 @@
+# Ambiente de desenvolvimento (DB + WhatsApp + automação)
+
+services:
+  # ─── PostgreSQL ───────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: barberpro_db_dev
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: barberpro
+      POSTGRES_PASSWORD: programar1
+      POSTGRES_DB: barbershop_saas
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barberpro"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ─── Evolution API (WhatsApp) ────────────────────────────────
+  evolution:
+    image: atendai/evolution-api
+    container_name: barberpro_evolution_dev
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      AUTHENTICATION_API_KEY: 123456
+
+      # 🔥 BANCO (CORRIGIDO)
+      DATABASE_PROVIDER: postgres
+      DATABASE_ENABLED: "true"
+      DATABASE_CONNECTION_URI: postgresql://barberpro:programar1@postgres:5432/barbershop_saas
+
+  # ─── n8n (Automação) ─────────────────────────────────────────
+  n8n:
+    image: n8nio/n8n
+    container_name: barberpro_n8n_dev
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_BASIC_AUTH_ACTIVE: "true"
+      N8N_BASIC_AUTH_USER: admin
+      N8N_BASIC_AUTH_PASSWORD: admin123
+
+volumes:
+  postgres_dev_data:
