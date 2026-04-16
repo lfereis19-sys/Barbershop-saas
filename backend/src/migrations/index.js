@@ -247,6 +247,18 @@ const migrations = [
         END LOOP;
       END $$;
     `
+  },
+  {
+    name: '014_add_whatsapp_to_barbershops',
+    sql: `
+      ALTER TABLE barbershops
+        ADD COLUMN IF NOT EXISTS whatsapp_instance VARCHAR(100),
+        ADD COLUMN IF NOT EXISTS whatsapp_token VARCHAR(200),
+        ADD COLUMN IF NOT EXISTS whatsapp_status VARCHAR(20) DEFAULT 'disconnected'
+          CHECK (whatsapp_status IN ('disconnected', 'connecting', 'connected'));
+
+      CREATE INDEX IF NOT EXISTS idx_barbershops_whatsapp ON barbershops(whatsapp_instance);
+    `
   }
 ];
 
